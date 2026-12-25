@@ -723,6 +723,8 @@ def get_test_model_exhaustive() -> Model:
         PReLU(name="real_PReLU_layer_2")(inputs[25]),
         PReLU(name="real_PReLU_layer_3")(inputs[26]),
         Softmax(name="real_Softmax_layer")(inputs[25]),
+        Softmax()(inputs[0]),
+        Softmax()(inputs[2]),
         shared_activation(inputs[25]),
         Activation('linear')(inputs[26]),
         Activation('linear')(inputs[23]),

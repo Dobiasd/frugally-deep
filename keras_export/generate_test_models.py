@@ -727,6 +727,7 @@ def get_test_model_exhaustive() -> Model:
         Activation('linear')(inputs[26]),
         Activation('linear')(inputs[23]),
         activations.celu(inputs[25]),
+        activations.celu(inputs[25], alpha=0.71),
         activations.elu(inputs[25], alpha=0.71),
         activations.exponential(inputs[25]),
         activations.gelu(inputs[25]),

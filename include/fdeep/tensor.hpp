@@ -1172,24 +1172,28 @@ namespace internal {
         tensor output = tensor(input.shape(), static_cast<float_type>(0));
 
         // Softmax function is applied along channel dimension.
-        for (size_t y = 0; y < input.shape().height_; ++y) {
-            for (size_t x = 0; x < input.shape().width_; ++x) {
-                float_type m = std::numeric_limits<float_type>::lowest();
-                for (size_t z_class = 0; z_class < input.shape().depth_; ++z_class) {
-                    m = std::max(m, input.get_ignore_rank(tensor_pos(y, x, z_class)));
-                }
+        for (size_t dim5 = 0; dim5 < input.shape().size_dim_5_; ++dim5) {
+            for (size_t dim4 = 0; dim4 < input.shape().size_dim_4_; ++dim4) {
+                for (size_t y = 0; y < input.shape().height_; ++y) {
+                    for (size_t x = 0; x < input.shape().width_; ++x) {
+                        float_type m = std::numeric_limits<float_type>::lowest();
+                        for (size_t z_class = 0; z_class < input.shape().depth_; ++z_class) {
+                            m = std::max(m, input.get_ignore_rank(tensor_pos(dim5, dim4, y, x, z_class)));
+                        }
 
-                // We are not using Kahan summation, since the number
-                // of object classes is usually quite small.
-                float_type sum_shifted = 0.0f;
-                for (size_t z_class = 0; z_class < input.shape().depth_; ++z_class) {
-                    sum_shifted += std::exp(input.get_ignore_rank(tensor_pos(y, x, z_class)) - m);
-                }
+                        // We are not using Kahan summation, since the number
+                        // of object classes is usually quite small.
+                        float_type sum_shifted = 0.0f;
+                        for (size_t z_class = 0; z_class < input.shape().depth_; ++z_class) {
+                            sum_shifted += std::exp(input.get_ignore_rank(tensor_pos(dim5, dim4, y, x, z_class)) - m);
+                        }
 
-                const auto log_sum_shifted = std::log(sum_shifted);
-                for (size_t z_class = 0; z_class < input.shape().depth_; ++z_class) {
-                    const auto result = std::exp(input.get_ignore_rank(tensor_pos(y, x, z_class)) - m - log_sum_shifted);
-                    output.set_ignore_rank(tensor_pos(y, x, z_class), std::isinf(result) ? static_cast<float_type>(0) : result);
+                        const auto log_sum_shifted = std::log(sum_shifted);
+                        for (size_t z_class = 0; z_class < input.shape().depth_; ++z_class) {
+                            const auto result = std::exp(input.get_ignore_rank(tensor_pos(dim5, dim4, y, x, z_class)) - m - log_sum_shifted);
+                            output.set_ignore_rank(tensor_pos(dim5, dim4, y, x, z_class), std::isinf(result) ? static_cast<float_type>(0) : result);
+                        }
+                    }
                 }
             }
         }

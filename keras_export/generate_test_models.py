@@ -31,7 +31,7 @@ from keras.layers import Normalization, Rescaling, Resizing
 from keras.layers import Permute, Reshape, RepeatVector
 from keras.layers import SeparableConv2D, DepthwiseConv2D
 from keras.layers import ZeroPadding3D, Cropping3D
-from keras.layers import LSTM, GRU, SimpleRNN, Bidirectional
+from keras.layers import LSTM, GRU, SimpleRNN, Bidirectional, TimeDistributed
 from keras.layers import DepthwiseConv1D, EinsumDense
 from keras.layers import RMSNormalization, GroupNormalization
 from keras.layers import AdaptiveAveragePooling1D, AdaptiveMaxPooling1D
@@ -414,6 +414,14 @@ def get_test_model_exhaustive() -> Model:
     outputs.append(Dense(4, use_bias=False)(inputs[16]))
     outputs.append(Dense(4, use_bias=False, activation='tanh')(inputs[18]))
     outputs.append(Dense(4, use_bias=False)(inputs[20]))
+
+    outputs.append(TimeDistributed(Dense(3))(inputs[6]))
+    outputs.append(TimeDistributed(Dense(3, use_bias=False))(inputs[4]))
+    outputs.append(TimeDistributed(Conv1D(2, 3))(inputs[4]))
+    outputs.append(TimeDistributed(Conv2D(2, (3, 3)))(inputs[2]))
+    outputs.append(TimeDistributed(BatchNormalization())(inputs[2]))
+    outputs.append(TimeDistributed(MaxPooling2D((2, 2)))(inputs[2]))
+    outputs.append(TimeDistributed(Flatten())(inputs[2]))
 
     outputs.append(Reshape(((2 * 3 * 4 * 5 * 6),))(inputs[0]))
     outputs.append(Reshape((2, 3 * 4 * 5 * 6))(inputs[0]))

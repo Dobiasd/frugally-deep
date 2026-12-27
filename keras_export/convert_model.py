@@ -869,8 +869,10 @@ def get_layer_weights(layer: Layer, name: str) -> Mapping[str, LayerConfig]:
     if shown_layer:
         result[name] = shown_layer
     if show_func and layer_type == 'TimeDistributed':
-        result[name] = {'td_input_len': encode_floats(
-            np.array([len(get_layer_input_shape(layer)) - 1], dtype=np.float32)),
+        result[name] = {
+            **(shown_layer or {}),
+            'td_input_len': encode_floats(
+                np.array([len(get_layer_input_shape(layer)) - 1], dtype=np.float32)),
             'td_output_len': encode_floats(np.array([len(layer.output.shape) - 1], dtype=np.float32))}
     return result
 

@@ -1295,7 +1295,11 @@ namespace internal {
         float_type threshold = static_cast<float_type>(0);
         if (json_obj_has_member(data, "config") && json_obj_has_member(data["config"], "max_value") && !data["config"]["max_value"].is_null()) {
             max_value = data["config"]["max_value"];
+        }
+        if (json_obj_has_member(data, "config") && json_obj_has_member(data["config"], "negative_slope") && !data["config"]["negative_slope"].is_null()) {
             negative_slope = data["config"]["negative_slope"];
+        }
+        if (json_obj_has_member(data, "config") && json_obj_has_member(data["config"], "threshold") && !data["config"]["threshold"].is_null()) {
             threshold = data["config"]["threshold"];
         }
         return std::make_shared<relu_layer>(name, max_value, negative_slope, threshold);
